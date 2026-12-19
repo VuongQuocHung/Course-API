@@ -1,6 +1,7 @@
 import express from "express";
 import type pg from "pg";
 import { createEnrollmentRouter } from "./modules/enrollments/enrollment.route.js";
+import { createReportRouter } from "./modules/reports/report.route.js";
 import { createSectionRouter } from "./modules/sections/section.route.js";
 import { createStudentRouter } from "./modules/students/student.route.js";
 import { errorHandler, notFoundHandler } from "./shared/error.middleware.js";
@@ -21,6 +22,8 @@ export function createApp(deps: AppDeps): express.Express {
   app.use("/students", createStudentRouter(deps));
 
   app.use("/enrollments", createEnrollmentRouter(deps.pool));
+
+  app.use("/reports", createReportRouter(deps));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
