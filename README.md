@@ -11,7 +11,7 @@ yarn
 cp .env.example .env
 yarn db:reset               # tạo bảng + nạp dữ liệu mẫu
 yarn dev                    # http://localhost:3000
-yarn test                   # 34 test tích hợp trên PostgreSQL thật
+yarn test                   # 39 test tích hợp trên PostgreSQL thật
 ```
 
 Import `postman/course-registration.postman_collection.json` vào Postman và chạy bằng Collection Runner
@@ -45,7 +45,7 @@ Ràng buộc chính: `UNIQUE (student_id, section_id)` chặn đăng ký trùng;
 | GET | `/reports/faculty-summary?semester=` | Sinh viên, tín chỉ, học phí theo khoa |
 
 Lỗi trả dạng `{ "error": { "code", "message" } }` với 400 (dữ liệu sai), 404 (không tồn tại), 409 (vi phạm nghiệp vụ:
-`SECTION_FULL`, `COURSE_ALREADY_REGISTERED`, `SCHEDULE_CONFLICT`, `CREDIT_LIMIT_EXCEEDED`, `ALREADY_ENROLLED`).
+`SECTION_FULL`, `COURSE_ALREADY_REGISTERED`, `SCHEDULE_CONFLICT`, `CREDIT_LIMIT_EXCEEDED`).
 
 ## Các truy vấn đáng chú ý
 
@@ -66,9 +66,12 @@ Lỗi trả dạng `{ "error": { "code", "message" } }` với 400 (dữ liệu s
 3. kiểm tra sĩ số, trùng môn, trùng lịch, giới hạn 24 tín chỉ, rồi `INSERT`.
 
 Luôn khóa sinh viên trước, lớp sau để hai transaction không chờ nhau theo vòng (deadlock).
-`UNIQUE (student_id, section_id)` vẫn cần dù đã kiểm tra trước: đó là lưới an toàn cuối cùng ở tầng database.
+`UNIQUE (student_id, section_id)` vẫn cần dù đã kiểm tra trước: đó là lưới an toàn cuối cùng ở tầng database
+(qua API, đăng ký lại cùng lớp sẽ trả `COURSE_ALREADY_REGISTERED` vì kiểm tra trùng môn chạy trước; constraint chỉ chặn khi code kiểm tra bị lỗi hoặc có ghi trực tiếp vào DB).
 Test `fills a section exactly to capacity under concurrent requests` gửi 50 request vào lớp 10 chỗ và yêu cầu đúng 10 thành công;
-khi thử bỏ `FOR UPDATE` thì lớp nhận 12 người.
+khi thử bỏ `FOR UPDATE` thì lớp nhận 12 người. Hai test trong `test/hardening.test.ts` giữ khóa dòng sinh viên/lớp ở một transaction khác
+(`FOR NO KEY UPDATE`, để không bị lẫn với khóa khóa-ngoại) và kiểm tra request đăng ký phải chờ; bỏ khóa trong service thì test fail.
+Chưa đặt `lock_timeout`/`connectionTimeoutMillis`: lớp rất hot sẽ xếp hàng chờ khóa không giới hạn, đây là điểm cần bổ sung nếu dùng thật.
 
 ## Chưa làm / hướng mở rộng
 

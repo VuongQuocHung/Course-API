@@ -16,7 +16,7 @@ INSERT INTO courses (code, name, credits, faculty_id) VALUES
   ('ELE101',  'Mach dien tu', 2, 3),
   ('MAT101',  'Giai tich 1', 3, 1);
 
--- (course, section_code, capacity, day, start, end); INT1340-01 has only 3 seats and ATT101-02 only 5 to demo "full".
+-- (course, section_code, capacity, day, start, end); INT1340-01 has only 3 seats (and is full) to demo SECTION_FULL; ATT101-02 has 5 seats and is nearly full.
 INSERT INTO sections (course_id, semester, section_code, capacity, day_of_week, start_period, end_period) VALUES
   (1, '2026-1', 'INT1340-01',  3, 2, 1, 3),
   (1, '2026-1', 'INT1340-02', 40, 3, 1, 3),

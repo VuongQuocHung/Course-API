@@ -1,8 +1,10 @@
 import Joi from "joi";
+import { positiveIntIdSchema } from "../../shared/common.schema.js";
 
 export type CreateEnrollmentInput = { studentId: number; sectionId: number };
 
+// .required() on the object itself: Express 5 leaves req.body undefined when no JSON was parsed.
 export const createEnrollmentSchema = Joi.object<CreateEnrollmentInput>({
-  studentId: Joi.number().integer().positive().required(),
-  sectionId: Joi.number().integer().positive().required(),
-});
+  studentId: positiveIntIdSchema.required(),
+  sectionId: positiveIntIdSchema.required(),
+}).required();
