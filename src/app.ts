@@ -1,6 +1,7 @@
 import express from "express";
 import type pg from "pg";
 import { createSectionRouter } from "./modules/sections/section.route.js";
+import { createStudentRouter } from "./modules/students/student.route.js";
 import { errorHandler, notFoundHandler } from "./shared/error.middleware.js";
 
 export type AppDeps = { pool: pg.Pool; tuitionPerCredit: number };
@@ -15,6 +16,8 @@ export function createApp(deps: AppDeps): express.Express {
   });
 
   app.use("/sections", createSectionRouter(deps.pool));
+
+  app.use("/students", createStudentRouter(deps));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
